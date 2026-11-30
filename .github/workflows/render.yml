@@ -1,0 +1,35 @@
+name: Render Asteroid Impact Video
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Render video
+        run: |
+          npx remotion render src/index.ts AsteroidImpact out/asteroid-impact.mp4 \
+            --codec=h264 \
+            --crf=18 \
+            --pixel-format=yuv420p
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: asteroid-impact-video
+          path: out/asteroid-impact.mp4
+          retention-days: 14
